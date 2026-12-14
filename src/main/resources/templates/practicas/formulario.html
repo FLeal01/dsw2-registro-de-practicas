@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head><meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Formulario · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}"></head>
+        <body>
+            <a class="saltar" href="#contenido">Saltar al contenido</a>
+            <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+            <main id="contenido">
+                <a class="volver" th:href="@{/practicas}">← Volver a registros</a>
+                <div class="titulo">
+                    <div><span class="etiqueta">INFORMACIÓN DE LA PRÁCTICA</span>
+                        <h1 th:text="${id==null ? 'Registrar práctica' : 'Editar práctica'}"></h1>
+                        <p>Completa los campos. Todos son obligatorios.</p>
+                    </div>
+                </div>
+                <form class="form-practica" th:object="${form}" th:action="${id==null ? '/practicas' : '/practicas/'+id}" method="post">
+                    <div class="alerta error" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <strong>No se guardaron los datos. Revisa lo siguiente:</strong>
+                        <ul>
+                            <li th:each="e:${#fields.allErrors()}" th:text="${e}"></li>
+                        </ul>
+                    </div>
+                    <input type="hidden" th:field="*{version}">
+                    <section class="tarjeta">
+                        <h2><span class="paso">01</span> Estudiante</h2>
+                        <p th:if="${esProfesor}">
+                            <a th:href="@{/estudiantes/nuevo}">+ Incorporar un estudiante nuevo</a> · 
+                            <a th:href="@{/estudiantes}">Mantener estudiantes</a>
+                        </p>
+                        <div class="campo" th:if="${esProfesor}">
+                            <label for="estudianteId">Estudiante registrado</label>
+                            <select th:field="*{estudianteId}" id="estudianteId">
+                                <option th:each="e:${estudiantes}" th:value="${e.id}" th:text="${e.nombre}" th:attr="data-nombre=${e.nombre},data-correo=${e.correo},data-carrera=${e.carrera}"></option></select></div><input th:unless="${esProfesor}" type="hidden" th:field="*{estudianteId}">
+                        <p class="nota" th:if="${esProfesor}">Los datos se toman del estudiante seleccionado. Para incorporar o corregir una persona, usa el mantenedor de estudiantes.</p>
+                        <div class="rejilla">
+                            <div class="campo">
+                                <label for="nombreEstudiante">Nombre completo</label>
+                                <input id="nombreEstudiante" type="text" th:field="*{nombreEstudiante}" required readonly>
+                                <span class="error-campo" th:errors="*{nombreEstudiante}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="correoEstudiante">Correo del estudiante</label>
+                                <input id="correoEstudiante" type="email" th:field="*{correoEstudiante}" required readonly>
+                                <span class="error-campo" th:errors="*{correoEstudiante}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="carrera">Carrera</label>
+                                <input id="carrera" type="text" th:field="*{carrera}" required readonly>
+                                <span class="error-campo" th:errors="*{carrera}"></span>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="tarjeta">
+                        <h2><span class="paso">02</span> Empresa y jefe directo</h2>
+                        <div class="rejilla">
+                            <div class="campo">
+                                <label for="empresa">Nombre de la empresa</label>
+                                <input id="empresa" type="text" th:field="*{empresa}" required>
+                                <span class="error-campo" th:errors="*{empresa}"></span>
+                            </div>
+                            <div class="campo"><label for="rubro">Rubro</label>
+                                <input id="rubro" type="text" th:field="*{rubro}" list="rubros" maxlength="120" placeholder="Ej.: Tecnologías de la información" required>
+                                <datalist id="rubros">
+                                    <option value="Tecnologías de la información"></option>
+                                    <option value="Telecomunicaciones"></option>
+                                    <option value="Electricidad y energía"></option>
+                                    <option value="Construcción"></option>
+                                    <option value="Manufactura e industria"></option>
+                                    <option value="Comercio"></option>
+                                    <option value="Salud"></option>
+                                    <option value="Educación"></option>
+                                    <option value="Servicios públicos"></option>
+                                    <option value="Agricultura y forestal"></option>
+                                    <option value="Turismo y gastronomía"></option>
+                                </datalist><span class="error-campo" th:errors="*{rubro}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="direccion">Dirección</label>
+                                <input id="direccion" type="text" th:field="*{direccion}" required><span class="error-campo" th:errors="*{direccion}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="telefono">Teléfono de la empresa</label>
+                                <input id="telefono" type="text" th:field="*{telefono}" required>
+                                <span class="error-campo" th:errors="*{telefono}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="correoEmpresa">Correo de la empresa</label>
+                                <input id="correoEmpresa" type="email" th:field="*{correoEmpresa}" maxlength="180" required>
+                                <span class="error-campo" th:errors="*{correoEmpresa}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="jefe">Nombre del jefe directo</label>
+                                <input id="jefe" type="text" th:field="*{jefe}" required>
+                                <span class="error-campo" th:errors="*{jefe}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="contactoJefe">Contacto del jefe directo</label>
+                                <input id="contactoJefe" type="text" th:field="*{contactoJefe}" required>
+                                <span class="error-campo" th:errors="*{contactoJefe}"></span>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="tarjeta">
+                        <h2>
+                            <span class="paso">03</span> Período y actividades</h2>
+                            <div class="rejilla">
+                                <div class="campo">
+                                    <label for="inicio">Fecha de inicio</label>
+                                    <input id="inicio" type="date" th:field="*{inicio}" required>
+                                    <span class="error-campo" th:errors="*{inicio}"></span>
+                                </div>
+                                <div class="campo">
+                                    <label for="termino">Fecha de término</label>
+                                    <input id="termino" type="date" th:field="*{termino}" th:attr="min=${form.inicio}" aria-describedby="ayuda-termino" required>
+                                    <small id="ayuda-termino">Debe ser igual o posterior a la fecha de inicio.</small><span class="error-campo" th:errors="*{termino}"></span>
+                                    <span class="error-campo" th:if="${#fields.hasErrors('fechasValidas')}" th:errors="*{fechasValidas}"></span>
+                                </div>
+                            </div>
+                            <label for="actividades">Actividades a realizar</label>
+                            <textarea rows="5" id="actividades" th:field="*{actividades}" maxlength="2000" required></textarea>
+                            <span class="error-campo" th:errors="*{actividades}"></span>
+                    </section>
+                    <section class="tarjeta">
+                        <h2><span class="paso">04</span> Profesor supervisor</h2>
+                        <p th:if="${esProfesor}">
+                            <a th:href="@{/profesores/nuevo}">+ Incorporar supervisor</a> · 
+                            <a th:href="@{/profesores}">Mantener supervisores</a>
+                        </p>
+                        <label for="profesorId">Profesor encargado</label>
+                        <select th:field="*{profesorId}" id="profesorId">
+                            <option th:each="p:${profesores}" th:value="${p.id}" th:text="${p.nombre}" th:attr="data-nombre=${p.nombre},data-correo=${p.correo}"></option>
+                        </select>
+                        <p class="nota" th:if="${esProfesor}">Los datos se toman del supervisor seleccionado. Sus correcciones se realizan en el mantenedor de supervisores.</p>
+                        <div class="rejilla">
+                            <div class="campo">
+                                <label for="nombreProfesor">Nombre del profesor</label>
+                                <input id="nombreProfesor" type="text" th:field="*{nombreProfesor}" required readonly>
+                                <span class="error-campo" th:errors="*{nombreProfesor}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="correoProfesor">Correo del profesor</label>
+                                <input id="correoProfesor" type="email" th:field="*{correoProfesor}" required readonly>
+                                <span class="error-campo" th:errors="*{correoProfesor}"></span>
+                            </div>
+                        </div>
+                    </section>
+                    <div class="acciones">
+                        <a class="boton secundario" th:href="@{/practicas}">Cancelar</a>
+                        <button class="boton" type="submit">Guardar práctica</button>
+                    </div>
+                </form>
+            </main>
+    <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+
+    <script th:src="@{/js/formulario.js(v=20261211)}" defer></script>
+
+    </body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <body>
+        <header th:fragment="cabecera">
+            <a class="marca" th:href="@{/practicas}">
+                <span class="emblema" aria-hidden="true">P</span>
+                <span>Prácticas<span class="marca-sub">REGISTRO Y SEGUIMIENTO</span></span>
+            </a>
+            <nav aria-label="Navegación principal" th:unless="${debeCambiarClave}">
+                <a th:href="@{/practicas}">Registros</a>
+                <a th:href="@{/estudiantes}" th:if="${esProfesor}">Estudiantes</a>
+                <a th:href="@{/profesores}" th:if="${esProfesor}">Supervisores</a>
+                <a th:href="@{/historial}" th:if="${esProfesor}">Historial</a>
+                <a th:href="@{/cuenta}">Mi perfil</a>
+            </nav>
+            <div class="sesion">
+                <span th:text="${cuenta}"></span>
+                <a class="enlace-cuenta" th:href="@{/cuenta/clave}" th:unless="${debeCambiarClave}">Cambiar contraseña</a>
+                <form th:action="@{/logout}" method="post">
+                    <button class="enlace" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+        <footer th:fragment="pie">Desarrollo de Software Web II · Unidad 3 <span>Entorno académico · Datos de demostración</span></footer>
+    </body>
+</html>

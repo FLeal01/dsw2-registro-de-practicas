@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Detalle · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+        <main id="contenido">
+            <a class="volver" th:href="@{/practicas}">← Volver a registros</a>
+            <div class="alerta" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+            <div class="titulo">
+                <div>
+                    <span class="etiqueta" th:text="${'PRÁCTICA N.º '+practica.id}"></span>
+                    <h1 th:text="${practica.empresa.nombre}"></h1>
+                    <p th:text="${practica.estudiante.nombre+' · '+practica.estudiante.carrera}"></p>
+                </div>
+                <a class="boton" th:if="${esProfesor}" th:href="@{/practicas/{id}/editar(id=${practica.id})}">Editar información</a>
+            </div>
+            <div class="rejilla detalle">
+                <section class="tarjeta">
+                    <h2>Estudiante</h2>
+                    <dl>
+                        <dt>Nombre</dt>
+                        <dd th:text="${practica.estudiante.nombre}"></dd>
+                        <dt>Carrera</dt>
+                        <dd th:text="${practica.estudiante.carrera}"></dd>
+                        <dt>Correo</dt>
+                        <dd th:text="${practica.estudiante.correo}"></dd>
+                        <dt>Teléfono</dt>
+                        <dd th:text="${practica.estudiante.telefono ?: 'No informado'}"></dd>
+                    </dl>
+                </section>
+                <section class="tarjeta">
+                    <h2>Período de práctica</h2>
+                    <dl>
+                        <dt>Inicio</dt>
+                        <dd th:text="${practica.inicio}"></dd>
+                        <dt>Término</dt>
+                        <dd th:text="${practica.termino}"></dd>
+                        <dt>Actividades</dt>
+                        <dd th:text="${practica.actividades}"></dd>
+                    </dl>
+                </section>
+                <section class="tarjeta">
+                    <h2>Empresa</h2>
+                    <dl>
+                        <dt>Nombre</dt>
+                        <dd th:text="${practica.empresa.nombre}"></dd>
+                        <dt>Rubro</dt>
+                        <dd th:text="${practica.empresa.rubro ?: 'No informado'}"></dd>
+                        <dt>Dirección</dt>
+                        <dd th:text="${practica.empresa.direccion}"></dd>
+                        <dt>Teléfono</dt>
+                        <dd th:text="${practica.empresa.telefono}"></dd>
+                        <dt>Correo</dt>
+                        <dd th:text="${practica.empresa.correo ?: 'No informado'}"></dd>
+                    </dl>
+                </section>
+                <section class="tarjeta">
+                    <h2>Supervisión</h2>
+                    <dl>
+                        <dt>Jefe directo</dt>
+                        <dd th:text="${practica.jefe.nombre}"></dd>
+                        <dt>Contacto</dt>
+                        <dd th:text="${practica.jefe.contacto}"></dd>
+                        <dt>Profesor supervisor</dt>
+                        <dd th:text="${practica.profesor.nombre}"></dd>
+                        <dt>Correo profesor</dt>
+                        <dd th:text="${practica.profesor.correo}"></dd>
+                    </dl>
+                </section>
+            </div>
+            <section class="peligro" th:if="${esProfesor}">
+                <h2>Eliminar registro</h2>
+                <p>El registro dejará de aparecer en las prácticas activas. Su historial de auditoría se conservará.</p>
+                <form th:action="@{/practicas/{id}/eliminar(id=${practica.id})}" method="post">
+                    <label class="confirmar">
+                        <input type="checkbox" required> Confirmo que deseo eliminar esta práctica.
+                    </label>
+                    <button class="boton eliminar" type="submit">Eliminar práctica</button>
+                </form>
+            </section>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+    </body>
+</html>

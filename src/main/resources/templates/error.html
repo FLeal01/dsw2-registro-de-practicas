@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Solicitud no disponible · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body class="pagina-publica">
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <main id="contenido">
+            <section class="tarjeta vacio">
+                <span class="etiqueta" th:text="${status ?: 'SOLICITUD NO DISPONIBLE'}"></span>
+                <h1>No pudimos completar esta solicitud</h1>
+                <p th:text="${detalle ?: 'Comprueba tus permisos y que el registro exista. Puedes volver al listado para continuar.'}"></p>
+                <a class="boton" th:href="@{/practicas}">Volver a registros</a>
+            </section>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+    </body>
+</html>

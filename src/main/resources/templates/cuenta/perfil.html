@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Mi perfil · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+        <main id="contenido">
+            <a class="volver" th:href="@{/practicas}">← Volver a registros</a>
+            <div class="titulo">
+                <div>
+                    <span class="etiqueta">MI CUENTA</span>
+                    <h1>Mi perfil</h1>
+                    <p th:text="${perfilEditable ? 'Mantén al día tus datos de contacto y académicos.' : 'Consulta tus datos de acceso.'}"></p>
+                </div>
+                <a class="boton secundario" th:href="@{/cuenta/clave}">Cambiar contraseña</a>
+            </div>
+            <div class="alerta" role="status" th:if="${mensaje}" th:text="${mensaje}">
+            </div>
+            <div class="form-practica">
+                <section class="tarjeta perfil-fijo">
+                    <h2>Datos de identificación</h2>
+                    <dl>
+                        <dt>Usuario</dt>
+                        <dd th:text="${cuenta}"></dd>
+                        <dt>Nombre y apellidos</dt>
+                        <dd th:text="${persona.nombre}"></dd>
+                        <dt>Correo</dt>
+                        <dd th:text="${persona.correo}"></dd>
+                    </dl>
+                </section>
+                <form th:if="${perfilEditable}" th:object="${form}" th:action="@{/cuenta}" method="post">
+                    <div class="alerta error" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <strong>No se guardaron los datos.</strong>
+                        <ul>
+                            <li th:each="e:${#fields.allErrors()}" th:text="${e}"></li>
+                        </ul>
+                    </div>
+                    <input type="hidden" th:field="*{version}">
+                    <section class="tarjeta">
+                        <h2>Datos editables</h2>
+                        <div class="rejilla">
+                            <div class="campo">
+                                <label for="carrera">Carrera</label>
+                                <input id="carrera" th:field="*{carrera}" maxlength="120" required>
+                                <span class="error-campo" th:errors="*{carrera}"></span>
+                            </div>
+                            <div class="campo">
+                                <label for="telefono">Teléfono de contacto <small>(opcional)</small> </label>
+                                <input id="telefono" type="tel" th:field="*{telefono}" maxlength="30" autocomplete="tel">
+                                <span class="error-campo" th:errors="*{telefono}"></span>
+                            </div>
+                        </div>
+                        <p class="nota">Los cambios se reflejan en tus prácticas registradas y quedan en el historial.</p>
+                    </section>
+                    <div class="acciones">
+                        <a class="boton secundario" th:href="@{/practicas}">Cancelar</a>
+                        <button class="boton" type="submit">Guardar perfil</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+    </body>
+</html>

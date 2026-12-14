@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Personas · Prácticas</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+</head>
+<body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+    <main id="contenido">
+        <div class="titulo">
+            <div>
+                <span class="etiqueta">GESTIÓN DOCENTE</span>
+                <h1 th:text="${plural}"></h1>
+                <p>Administra los datos que se utilizan al registrar prácticas.</p>
+            </div>
+            <a class="boton" th:href="${base+'/nuevo'}" th:text="${'+ Incorporar '+singular}"></a>
+        </div>
+        <div class="alerta" role="status" th:if="${mensaje}" th:text="${mensaje}"></div>
+        <div class="alerta error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <section th:if="${#lists.isEmpty(personas)}" class="tarjeta vacio">
+            <h2>Aún no hay personas registradas</h2><p>Incorpora la primera persona para asignarle prácticas.</p>
+        </section>
+        <div class="registros">
+            <article class="tarjeta persona" th:each="p:${personas}">
+                <div class="titulo">
+                    <div>
+                        <h2 th:text="${p.nombre}"></h2>
+                        <p th:text="${p.correo}"></p>
+                        <p th:if="${esEstudiante}" th:text="${p.carrera}"></p>
+                        <p th:if="${esEstudiante and p.telefono != null}" th:text="${'Teléfono: '+p.telefono}"></p>
+                        <small th:if="${esEstudiante}" th:text="${cuentas.containsKey(p.id) ? 'Cuenta: '+cuentas[p.id] : 'Sin cuenta de acceso'}"></small>
+                    </div>
+                    <a class="boton secundario" th:href="${base+'/'+p.id+'/editar'}">Editar datos</a>
+                </div>
+                <details>
+                    <summary>Eliminar persona</summary>
+                    <p>Solo puede eliminarse si no tiene prácticas asociadas. Si tiene cuenta, también se eliminará ese acceso. El historial se conserva.</p>
+                    <form th:action="${base+'/'+p.id+'/eliminar'}" method="post">
+                        <input type="hidden" name="version" th:value="${p.version}">
+                        <label class="confirmar">
+                            <input type="checkbox" name="confirmar" value="true" required> Confirmo que deseo eliminar a esta persona.
+                        </label>
+                        <button type="submit" class="boton eliminar">Eliminar persona</button>
+                    </form>
+                </details>
+            </article>
+        </div>
+    </main>
+    <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+</body>
+</html>

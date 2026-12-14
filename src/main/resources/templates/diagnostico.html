@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Conexiones · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+        <main id="contenido">
+            <span class="etiqueta">COMPROBACIÓN TÉCNICA</span>
+            <h1>Conexión NoSQL</h1>
+            <section class="tarjeta">
+                <h2>Redis</h2>
+                <p>Esta prueba escribe, consulta y elimina un registro técnico sin datos personales. Las prácticas y su auditoría se conservan en PostgreSQL.</p>
+                <form th:action="@{/diagnostico}" method="post">
+                    <button class="boton" type="submit">Comprobar conexión</button>
+                </form><p class="alerta" role="status" th:if="${resultado}" th:text="${resultado}"></p>
+            </section>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+    </body>
+</html>

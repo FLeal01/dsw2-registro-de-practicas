@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Datos de persona · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+        <main id="contenido">
+            <a class="volver" th:href="${base}" th:text="${'← Volver a '+#strings.toLowerCase(plural)}"></a>
+            <div class="titulo">
+                <div>
+                    <span class="etiqueta">GESTIÓN DOCENTE</span>
+                    <h1 th:text="${(id==null ? 'Incorporar ' : 'Editar ')+singular}"></h1>
+                    <p>Estos datos identifican a la persona y se comparten en sus prácticas.</p>
+                    <p th:unless="${esEstudiante}">Este mantenedor incorpora supervisores para asignarles prácticas; no crea cuentas docentes.</p>
+                </div>
+            </div>
+            <form class="form-practica" th:object="${form}" th:action="${id==null ? base : base+'/'+id}" method="post">
+                <div class="alerta error" role="alert" th:if="${#fields.hasAnyErrors()}">
+                    <strong>No se guardaron los datos.</strong>
+                    <ul>
+                        <li th:each="e:${#fields.allErrors()}" th:text="${e}"></li>
+                    </ul>
+                </div>
+                <input type="hidden" th:field="*{version}">
+                <section class="tarjeta">
+                    <label for="nombre">Nombre completo</label>
+                    <input id="nombre" th:field="*{nombre}" maxlength="120" required>
+                    <label for="correo">Correo de contacto</label>
+                    <input type="email" id="correo" th:field="*{correo}" maxlength="180" required>
+                    <div th:if="${esEstudiante}">
+                        <label for="carrera">Carrera</label>
+                        <input id="carrera" th:field="*{carrera}" maxlength="120" required>
+                    </div>
+                    <p class="nota" th:if="${id!=null}">Al corregir estos datos se actualizarán las prácticas relacionadas y quedará una revisión en el historial. Los formularios antiguos deberán recargarse.</p>
+                </section>
+                <section class="tarjeta" th:if="${esEstudiante and !tieneCuenta}">
+                    <h2>Acceso del estudiante</h2>
+                    <p>Puedes registrar sus datos ahora y crear el acceso después. Para habilitar el acceso, completa estos campos.</p>
+                    <label class="confirmar">
+                        <input type="checkbox" th:field="*{crearCuenta}"> Crear cuenta de estudiante
+                    </label>
+                    <label for="usuario">Nombre de usuario</label>
+                    <input id="usuario" th:field="*{usuario}" autocomplete="off" maxlength="80" aria-describedby="ayuda-usuario">
+                    <small id="ayuda-usuario">De 3 a 80 caracteres: minúsculas, números, punto, guion o guion bajo.</small>
+                    <label for="claveInicial">Contraseña inicial</label>
+                    <input id="claveInicial" name="claveInicial" type="password" value="" autocomplete="new-password" data-clave>
+                    <small>Al menos 8 caracteres (máximo 72 bytes), con una mayúscula, una minúscula, un número y un símbolo. Comparte el acceso directamente con el estudiante; deberá cambiarla en su primer ingreso.</small>
+                </section>
+                <div class="acciones">
+                    <a class="boton secundario" th:href="${base}">Cancelar</a>
+                    <button class="boton" type="submit">Guardar datos</button>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+        <script th:src="@{/js/clave.js(v=20261212)}" defer></script>
+</body>
+</html>

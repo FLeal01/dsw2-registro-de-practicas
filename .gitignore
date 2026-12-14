@@ -1,0 +1,24 @@
+# Archivos locales y datos sensibles
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+node_modules/
+.dist/
+dist/
+build/
+coverage/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+# No excluir automáticamente insumos/, evidencias/ ni entrega/: revisar indicaciones docentes.
+
+target/
+data/
+base-unidad2/**/target/
+

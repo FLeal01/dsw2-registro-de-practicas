@@ -1,0 +1,80 @@
+# Entorno completo: docker compose up -d --build
+# Las variables se leen automáticamente del archivo .env (ver .env.example).
+name: desawebu3
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    environment:
+      POSTGRES_DB: practicas
+      POSTGRES_USER: practicas
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Definir DB_ADMIN_PASSWORD en .env}
+      DB_APP_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD en .env}
+    # Desde el computador: localhost:3307. Dentro de Docker: postgres:5432.
+    ports: ["127.0.0.1:3307:5432"]
+    volumes:
+      - postgres_u3:/var/lib/postgresql/data
+      # Se ejecuta solo al crear el volumen: crea el usuario u3_app y la base practicas_test.
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U practicas -d practicas"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+
+  redis:
+    image: redis:8-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Definir REDIS_PASSWORD en .env}
+    command: ["sh", "-c", 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --maxmemory 64mb --maxmemory-policy noeviction']
+    # Sin puertos publicados: solo es accesible desde la red de Docker (redis:6379).
+    volumes: ["redis_u3:/data"]
+    mem_limit: 128m
+
+  app:
+    build: .
+    image: practicas-profesionales:1.0.0
+    read_only: true
+    tmpfs: ["/tmp:size=128m"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/practicas
+      DB_USERNAME: u3_app
+      DB_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD en .env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Definir REDIS_PASSWORD en .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Definir DEMO_PASSWORD en .env (mínimo 12 caracteres)}
+    # Aplicación en http://localhost:8080
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    mem_limit: 512m
+
+  # Pruebas con PostgreSQL y Redis reales, dentro de la red de Docker.
+  # No arranca con "up": docker compose --profile pruebas run --rm pruebas
+  pruebas:
+    profiles: ["pruebas"]
+    build:
+      context: .
+      target: build
+    command: ["mvn", "-B", "-ntp", "verify"]
+    environment:
+      TEST_DB_URL: jdbc:postgresql://postgres:5432/practicas_test
+      TEST_DB_USER: u3_app
+      TEST_DB_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD en .env}
+      REDIS_HOST: redis
+      TEST_REDIS: "true"
+      TEST_REDIS_PASSWORD: ${REDIS_PASSWORD:?Definir REDIS_PASSWORD en .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  postgres_u3:
+  redis_u3:

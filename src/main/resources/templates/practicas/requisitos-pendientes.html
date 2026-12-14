@@ -1,0 +1,24 @@
+<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Preparar registro · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+        <main id="contenido">
+            <section class="tarjeta vacio">
+                <span class="etiqueta">ANTES DE REGISTRAR UNA PRÁCTICA</span>
+                <h1 th:text="${faltanEstudiantes ? 'Aún no hay estudiantes registrados' : 'Aún no hay supervisores registrados'}"></h1>
+                <p>Se necesita al menos un estudiante y un supervisor para registrar una práctica.</p>
+                <a th:if="${esProfesor and faltanEstudiantes}" class="boton" th:href="@{/estudiantes/nuevo}">Incorporar estudiante</a>
+                <a th:if="${esProfesor and !faltanEstudiantes}" class="boton" th:href="@{/profesores/nuevo}">Incorporar supervisor</a>
+                <p th:unless="${esProfesor}">Solicita al profesor que complete los datos necesarios.</p>
+                <p><a th:href="@{/practicas}">Volver a registros</a></p>
+            </section>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+    </body>
+</html>

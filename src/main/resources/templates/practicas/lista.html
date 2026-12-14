@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Registros · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+        <main id="contenido">
+            <div class="titulo">
+                <div><span class="etiqueta" th:text="${esProfesor ? 'SUPERVISIÓN DOCENTE' : 'MI EXPERIENCIA PROFESIONAL'}"></span>
+                    <h1>Registro de prácticas</h1>
+                    <p th:text="${esProfesor ? 'Consulta y gestiona las prácticas de todos los estudiantes.' : 'Agrega tu práctica y revisa la información registrada.'}"></p>
+                </div>
+                <a class="boton" th:href="@{/practicas/nueva}">+ Registrar práctica</a>
+            </div>
+            <div class="alerta" role="status" th:if="${mensaje}" th:text="${mensaje}">
+            </div>
+            <div class="resumen">
+                <span class="numero" th:text="${pagina.totalElements}">
+                </span>
+                <span>prácticas registradas <small th:text="${esProfesor ? 'Vista de todos los estudiantes' : 'Solo tus registros'}"></small></span>
+                <span class="insignia" th:text="${esProfesor ? 'Profesor' : 'Estudiante'}"></span>
+            </div>
+            <section class="tarjeta vacio" th:if="${pagina.empty}">
+                <h2>Aún no hay prácticas registradas</h2>
+                <p>El primer paso es ingresar los datos del estudiante, la empresa y el período de práctica.</p>
+                <a th:href="@{/practicas/nueva}">Registrar una práctica →</a>
+            </section>
+            <section aria-label="Prácticas registradas" th:unless="${pagina.empty}" class="registros">
+                <article class="tarjeta registro" th:each="p:${pagina.content}">
+                    <div>
+                        <span class="etiqueta" th:text="${'PRÁCTICA N.º '+p.id}"></span>
+                        <h2><a th:href="@{/practicas/{id}(id=${p.id})}" th:text="${p.empresa.nombre}"></a></h2>
+                        <small th:if="${p.empresa.rubro != null}" th:text="${p.empresa.rubro}"></small>
+                        <p th:text="${p.estudiante.nombre}"></p>
+                        <small th:text="${p.estudiante.carrera}"></small>
+                    </div>
+                    <div class="periodo">
+                        <span>PERÍODO</span>
+                        <strong th:text="${p.inicio+' → '+p.termino}"></strong>
+                        <a th:href="@{/practicas/{id}(id=${p.id})}">Ver detalles →</a>
+                    </div>
+                </article>
+            </section>
+            <nav class="paginacion" aria-label="Páginas" th:if="${pagina.totalPages>1}">
+                <a th:if="${pagina.hasPrevious()}" th:href="@{/practicas(pagina=${pagina.number-1})}">← Anterior</a>
+                <span th:text="${'Página '+(pagina.number+1)+' de '+pagina.totalPages}"></span>
+                <a th:if="${pagina.hasNext()}" th:href="@{/practicas(pagina=${pagina.number+1})}">Siguiente →</a>
+            </nav>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+    </body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Historial · Prácticas</title><link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+        <main id="contenido">
+            <div class="titulo">
+                <div>
+                    <span class="etiqueta">TRAZABILIDAD</span>
+                    <h1>Historial de cambios</h1>
+                    <p>Consulta las revisiones de prácticas y personas. Cada revisión conserva los valores al guardar.</p>
+                </div>
+            </div>
+                <nav class="paginacion" aria-label="Tipo de historial">
+                    <a th:href="@{/historial}">Prácticas</a>
+                    <a th:href="@{/historial(tipo='personas')}">Personas</a>
+                </nav>
+                <div th:unless="${historialPersonas}">
+                    <section class="tarjeta vacio" th:if="${#lists.isEmpty(cambios)}">
+                        <h2>Aún no hay revisiones</h2><p>El historial se genera al registrar, modificar o eliminar prácticas.</p>
+                    </section>
+                    <section class="historial">
+                        <article class="tarjeta" th:each="c:${cambios}">
+                            <div class="cabecera-revision">
+                                <span class="insignia" th:text="${c.operacion}"></span>
+                                <strong th:text="${'Práctica '+c.practica+' · revisión '+c.revision}"></strong>
+                            </div><p class="nota" th:text="${c.actor+' · '+c.instante}"></p>
+                            <h2 th:text="${c.empresa}"></h2><p th:text="${c.estudiante+' · '+c.carrera}"></p>
+                            <p th:text="${c.inicio+' → '+c.termino}"></p>
+                            <p th:text="${c.actividades}"></p>
+                            <details><summary>Ver datos de esta revisión</summary>
+                                <dl>
+                                    <dt>Rubro</dt>
+                                    <dd th:text="${c.rubro ?: 'No informado'}"></dd>
+                                    <dt>Dirección y teléfono</dt>
+                                    <dd th:text="${c.direccion+' · '+c.telefono}"></dd>
+                                    <dt>Correo de la empresa</dt>
+                                    <dd th:text="${c.correoEmpresa ?: 'No informado'}"></dd>
+                                    <dt>Jefe directo y contacto</dt>
+                                    <dd th:text="${c.jefe+' · '+c.contactoJefe}"></dd>
+                                    <dt>Profesor supervisor</dt>
+                                    <dd th:text="${c.profesor+' · '+c.correoProfesor}"></dd>
+                                    <dt>Correo estudiante</dt>
+                                    <dd th:text="${c.correoEstudiante}"></dd>
+                                </dl>
+                            </details>
+                        </article>
+                    </section>
+                </div>
+                <section th:if="${historialPersonas}" class="historial">
+                    <p>Últimas 100 revisiones de estudiantes y supervisores. Las contraseñas no forman parte de este historial.</p>
+                    <section class="tarjeta vacio" th:if="${#lists.isEmpty(cambiosPersonas)}">
+                        <h2>Aún no hay revisiones de personas</h2>
+                    </section>
+                    <article class="tarjeta" th:each="c:${cambiosPersonas}">
+                        <div class="cabecera-revision">
+                            <span class="insignia" th:text="${c.operacion}"></span>
+                            <strong th:text="${c.tipo+' '+c.id+' · revisión '+c.revision}"></strong>
+                        </div>
+                        <p class="nota" th:text="${c.actor+' · '+c.instante}"></p>
+                        <h2 th:text="${c.nombre}"></h2>
+                        <p th:text="${c.correo}"></p>
+                        <p th:if="${!#strings.isEmpty(c.carrera)}" th:text="${c.carrera}"></p>
+                    </article>
+                </section>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+    </body>
+</html>

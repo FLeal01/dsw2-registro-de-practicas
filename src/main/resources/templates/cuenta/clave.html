@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Cambiar contraseña · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <header th:replace="~{fragmentos/sitio :: cabecera}"></header>
+        <main id="contenido">
+            <a class="volver" th:unless="${obligatoria}" th:href="@{/cuenta}">← Volver a mi perfil</a>
+            <div class="titulo">
+                <div>
+                    <span class="etiqueta" th:text="${obligatoria ? 'PRIMER INGRESO' : 'MI CUENTA'}"></span>
+                    <h1 th:text="${obligatoria ? 'Define tu contraseña personal' : 'Cambiar contraseña'}"></h1>
+                    <p th:text="${obligatoria ? 'Tu cuenta usa una contraseña inicial entregada por tu profesor. Antes de continuar, reemplázala por una que solo tú conozcas.' : 'Ingresa tu contraseña actual y la nueva que quieres usar.'}"></p>
+                </div>
+            </div>
+            <form class="form-practica" th:object="${form}" th:action="@{/cuenta/clave}" method="post">
+                <div class="alerta error" role="alert" th:if="${#fields.hasAnyErrors()}">
+                    <strong>No se cambió la contraseña.</strong>
+                    <ul>
+                        <li th:each="e:${#fields.allErrors()}" th:text="${e}"></li>
+                    </ul>
+                </div>
+                <section class="tarjeta">
+                    <label for="claveActual" th:text="${obligatoria ? 'Contraseña inicial' : 'Contraseña actual'}"></label>
+                    <input id="claveActual" name="claveActual" type="password" value="" autocomplete="current-password" data-clave required>
+                    <label for="claveNueva">Nueva contraseña</label>
+                    <input id="claveNueva" name="claveNueva" type="password" value="" autocomplete="new-password" minlength="8" pattern="(?=.*\p{Ll})(?=.*\p{Lu})(?=.*\d)(?=.*[^\p{L}\d\s]).{8,72}" title="Al menos 8 caracteres, con mayúscula, minúscula, número y símbolo" data-clave required aria-describedby="ayuda-clave">
+                    <small id="ayuda-clave">Al menos 8 caracteres (máximo 72 bytes), con una mayúscula, una minúscula, un número y un símbolo. Debe ser distinta de la actual.</small>
+                    <label for="confirmacion">Repite la nueva contraseña</label>
+                    <input id="confirmacion" name="confirmacion" type="password" value="" autocomplete="new-password" minlength="8" data-clave required>
+                </section>
+                <div class="acciones">
+                    <a class="boton secundario" th:unless="${obligatoria}" th:href="@{/cuenta}">Cancelar</a>
+                    <button class="boton" type="submit">Guardar contraseña</button>
+                </div>
+            </form>
+            <form th:if="${obligatoria}" th:action="@{/logout}" method="post">
+                <p class="nota">¿No eres tú? <button class="enlace" type="submit">Cerrar sesión</button></p>
+            </form>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+        <script th:src="@{/js/clave.js(v=20261212)}" defer></script>
+    </body>
+</html>

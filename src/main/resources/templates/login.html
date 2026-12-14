@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Ingresar · Prácticas</title>
+        <link rel="stylesheet" th:href="@{/css/estilos.css(v=20261212)}">
+    </head>
+    <body class="pagina-acceso">
+        <a class="saltar" href="#contenido">Saltar al contenido</a>
+        <main id="contenido">
+            <section class="acceso">
+                <div class="presentacion">
+                    <span class="emblema" aria-hidden="true">P</span>
+                    <span class="etiqueta">COLEGIO TÉCNICO PROFESIONAL</span>
+                    <h1>Tu práctica,<br>bien acompañada.</h1>
+                    <p>Un espacio para registrar experiencias laborales y mantener su seguimiento al día.</p>
+                    <div class="pasos">
+                        <span>01 · Registra</span>
+                        <span>02 · Consulta</span>
+                        <span>03 · Supervisa</span>
+                    </div>
+                </div>
+                <div class="tarjeta ingreso">
+                    <span class="etiqueta">ACCESO AL SISTEMA</span>
+                    <h2>Inicia sesión</h2>
+                    <p>Ingresa con tu cuenta de estudiante o profesor.</p>
+                    <p class="alerta error" th:if="${param.error}" role="alert">Usuario o contraseña incorrectos.</p>
+                    <p class="alerta" th:if="${param.logout}">Sesión cerrada correctamente.</p>
+                    <form th:action="@{/login}" method="post">
+                        <label for="username">Usuario</label>
+                        <input id="username" name="username" autocomplete="username" required>
+                        <label for="password">Contraseña</label>
+                        <input id="password" name="password" type="password" autocomplete="current-password" data-clave required>
+                        <button class="boton" type="submit">Ingresar al registro →</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragmentos/sitio :: pie}"></footer>
+        <script th:src="@{/js/clave.js(v=20261212)}" defer></script>
+    </body>
+</html>
